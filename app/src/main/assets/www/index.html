@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08111f" />
+  <meta name="description" content="GameForge Studio — เครื่องมือสร้างฉากเกม 2D และ 3D" />
+  <title>GameForge Studio</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span><span></span></div>
+        <div><div class="brand-name">GAMEFORGE</div><div class="brand-sub">SCENE BUILDER</div></div>
+      </div>
+      <div class="project-title-wrap">
+        <label for="projectName">โปรเจกต์</label>
+        <input id="projectName" value="Neon Quest" aria-label="ชื่อโปรเจกต์" />
+      </div>
+      <div class="top-actions">
+        <button class="ghost" id="loadBtn" title="โหลด JSON">โหลด <span class="shortcut">JSON</span></button>
+        <button class="ghost" id="saveBtn" title="บันทึก JSON">บันทึก <span class="shortcut">JSON</span></button>
+        <button class="download" id="zipBtn"><span class="download-icon">↓</span> ดาวน์โหลด ZIP</button>
+        <input type="file" id="jsonInput" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="tool-rail">
+        <div class="rail-label">โหมดแก้ไข</div>
+        <div class="mode-switch" role="tablist" aria-label="โหมดแก้ไข">
+          <button class="mode-btn active" data-mode="2d" role="tab"><span class="mode-icon">▦</span><span>2D</span></button>
+          <button class="mode-btn" data-mode="3d" role="tab"><span class="mode-icon">◇</span><span>3D</span></button>
+        </div>
+        <div class="rail-divider"></div>
+        <div class="rail-label">เพิ่มวัตถุ</div>
+        <button class="tool-btn" id="addSquare"><span class="tool-symbol square-symbol"></span><span>บล็อก</span><kbd>Q</kbd></button>
+        <button class="tool-btn" id="addCircle"><span class="tool-symbol circle-symbol"></span><span>วงกลม</span><kbd>W</kbd></button>
+        <button class="tool-btn" id="addGoal"><span class="tool-symbol goal-symbol"></span><span>เป้าหมาย</span><kbd>E</kbd></button>
+        <div class="rail-spacer"></div>
+        <button class="tool-btn subtle" id="resetBtn"><span class="tool-symbol reset-symbol">↺</span><span>รีเซ็ตฉาก</span></button>
+        <div class="rail-tip">ลากวัตถุบนฉาก<br />หรือเลือกจาก Layers</div>
+      </aside>
+
+      <main class="stage-panel">
+        <div class="stage-toolbar">
+          <div class="stage-heading"><span class="live-dot"></span><div><div class="eyebrow">WORKSPACE / <span id="modeLabel">2D SCENE</span></div><h1 id="sceneTitle">Neon Quest <span>/ Level 01</span></h1></div></div>
+          <div class="stage-actions">
+            <span class="scene-count"><b id="objectCount">4</b> OBJECTS</span>
+            <button class="play-btn" id="playBtn"><span class="play-triangle">▶</span><span id="playLabel">เล่นตัวอย่าง</span><kbd>SPACE</kbd></button>
+          </div>
+        </div>
+        <div class="stage-wrap" id="stageWrap">
+          <div class="stage-hud hud-top-left"><span class="hud-chip">GRID <b id="gridSizeLabel">32</b></span><span class="hud-chip">ZOOM 100%</span></div>
+          <div class="stage-hud hud-top-right"><span class="status-pill"><i></i><span id="saveStatus">บันทึกอัตโนมัติ</span></span></div>
+          <canvas id="canvas2d"></canvas>
+          <canvas id="canvas3d"></canvas>
+          <div class="empty-stage" id="emptyStage" hidden><div class="empty-icon">＋</div><strong>ฉากของคุณยังว่างอยู่</strong><span>กดปุ่มเพิ่มวัตถุด้านซ้ายเพื่อเริ่มสร้าง</span></div>
+          <div class="play-overlay" id="playOverlay" hidden><div><span class="play-live">LIVE PREVIEW</span><strong>กด SPACE เพื่อหยุด</strong><small>ลูกศร / WASD เพื่อควบคุมตัวละคร</small></div></div>
+        </div>
+        <div class="stage-footer"><span><b class="key-dot"></b> SNAP TO GRID</span><span><b class="key-dot cyan"></b> เลือกวัตถุ</span><span class="footer-hint">TIP: กด <kbd>SPACE</kbd> เพื่อทดลองเล่นฉาก</span></div>
+      </main>
+
+      <aside class="inspector-panel">
+        <section class="panel-section layers-section">
+          <div class="panel-heading"><div><span class="eyebrow">SCENE GRAPH</span><h2>Layers <span id="layerCount">04</span></h2></div><button class="icon-btn" id="collapseLayers" title="ย่อ Layers">⌃</button></div>
+          <div class="layer-list" id="layerList"></div>
+        </section>
+        <section class="panel-section inspector-section">
+          <div class="panel-heading"><div><span class="eyebrow">SELECTED OBJECT</span><h2>Inspector</h2></div><button class="icon-btn danger" id="deleteBtn" title="ลบวัตถุ">⌫</button></div>
+          <div id="inspectorBody"></div>
+        </section>
+      </aside>
+    </div>
+    <footer class="mobile-nav"><button data-mode="2d" class="mobile-mode active">▦<span>2D</span></button><button data-mode="3d" class="mobile-mode">◇<span>3D</span></button><button id="mobilePlay">▶<span>Play</span></button><button id="mobileAdd">＋<span>เพิ่ม</span></button></footer>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
